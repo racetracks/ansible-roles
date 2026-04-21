@@ -1,0 +1,251 @@
+---
+
+# Cleanup nested SCHANNEL folders.
+
+- name: Remove AES 128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\AES 128
+    delete_key: true
+    state: absent
+  tags:
+    - aes128
+
+- name: Remove AES 256.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\AES 256
+    delete_key: true
+    state: absent
+  tags:
+    - aes256
+
+- name: Remove DES 56.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\DES 56
+    delete_key: true
+    state: absent
+  tags:
+    - des56
+
+- name: Remove RC2 128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC2 128
+    delete_key: true
+    state: absent
+  tags:
+    - rc2_128
+
+- name: Remove RC2 40.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC2 40
+    delete_key: true
+    state: absent
+  tags:
+    - rc2_40
+
+- name: Remove RC2 56.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC2 56
+    delete_key: true
+    state: absent
+  tags:
+    - rc2_56
+
+- name: Remove RC4 128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 128
+    delete_key: true
+    state: absent
+  tags:
+    - rc4_128
+
+- name: Remove RC4 40.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 40
+    delete_key: true
+    state: absent
+  tags:
+    - rc4_40
+
+- name: Set RC4 56.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 56
+    delete_key: true
+    state: absent
+  tags:
+    - rc4_56
+
+- name: Remove RC4 64.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 64
+    delete_key: true
+    state: absent
+  tags:
+    - rc4_64
+
+# Without creating registry keys first, win_regedit will nest the part after the
+# forward slash in each cipher as another folder instead of part of the name.
+# https://stackoverflow.com/questions/44067327/escaping-slash-in-a-win-regedit-path-on-ansible
+
+- name: "Create cipher registry keys except NULL and Triple DES."
+  ansible.windows.win_shell: |
+    $path=new-item -path 'HKLM:\\System\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers';
+    $key = (get-item HKLM:\\).OpenSubKey('System\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers', $true);
+    $key.CreateSubKey('{{ item }}');
+    $key.Close()
+  with_items:
+    - "AES 128/128"
+    - "AES 256/256"
+    - "DES 56/56"
+    - "RC2 128/128"
+    - "RC2 40/128"
+    - "RC2 56/128"
+    - "RC4 128/128"
+    - "RC4 40/128"
+    - "RC4 56/128"
+    - "RC4 64/128"
+  when: not ansible_os_name is search("Windows Server 2008") and not ansible_os_name is search("Windows 7")
+  tags:
+    - seed_cipher_keys
+
+- name: Set AES 128/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\AES 128/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_aes_128 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - aes_128_128
+
+- name: Set AES 256/256.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\AES 256/256
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_aes_256 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - aes_256_256
+
+- name: Set NULL ciphers.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\NULL
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_null | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - "null"
+
+- name: Set DES 56/56.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\DES 56/56
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_des | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - des_56_56
+
+- name: Set RC2 128/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC2 128/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_rc2 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - rc2_128_128
+
+- name: Set RC2 40/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC2 40/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_rc2 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - rc2_40_128
+
+- name: Set RC2 56/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC2 56/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_rc2 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - rc2_56_128
+
+- name: Set RC4 128/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 128/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_rc4 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - rc4_128_128
+
+- name: Set RC4 40/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 40/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_rc4 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - rc4_40_128
+
+- name: Set RC4 56/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 56/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_rc4 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - rc4_56_128
+
+- name: Set RC4 64/128.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 64/128
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_rc4 | ternary('4294967295', '0') }}"
+    state: present
+  tags:
+    - rc4_64_128
+
+- name: Triple DES needs special handling since it changed from 2008/7 to 2012/8/10.
+  when: ansible_os_name is search("Windows Server 2008") or ansible_os_name is search("Windows 7")
+  block:
+
+    - name: Remove Triple DES 168.
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\Triple DES 168
+        delete_key: true
+        state: absent
+      tags:
+        - remove_3des_168
+
+    - name: Set Triple DES 168/168.
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\Triple DES 168/168
+        name: Enabled
+        type: dword
+        data: "{{ schannel_cipher_3des | ternary('4294967295', '0') }}"
+        state: present
+      tags:
+        - set_3des_168_168
+
+- name: Set Triple DES 168.
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\Triple DES 168
+    name: Enabled
+    type: dword
+    data: "{{ schannel_cipher_3des | ternary('4294967295', '0') }}"
+    state: present
+  when: not ansible_os_name is search("Windows Server 2008") and not ansible_os_name is search("Windows 7")
+  tags:
+    - 3des_168

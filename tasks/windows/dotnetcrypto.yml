@@ -1,0 +1,22 @@
+---
+
+# Regedit to add "SchUseStrongCrypto" key
+- name: "Add SchUseStrongCrypto key to Wow6432Node"
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Wow6432Node\Microsoft\.NetFramework\v4.0.30319
+    name: SchUseStrongCrypto
+    data: 1
+    type: dword
+    state: "{{ schannel_dotnet_usestrongcrypto | ternary('present', 'absent') }}"
+  tags:
+    - wow6432node
+
+- name: "Add SchUseStrongCrypto key to Microsoft .NET Framework"
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\.NETFramework\v4.0.30319
+    name: SchUseStrongCrypto
+    data: 1
+    type: dword
+    state: "{{ schannel_dotnet_usestrongcrypto | ternary('present', 'absent') }}"
+  tags:
+    - dotnet

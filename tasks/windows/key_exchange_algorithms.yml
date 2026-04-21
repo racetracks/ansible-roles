@@ -1,0 +1,55 @@
+---
+
+# https://www3.trustwave.com/support/kb/Article.aspx?id=14784
+# DH is enabled by default. Removing the key should turn it back on after reboot.
+- name: "Diffie-Hellman key exchange."
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\KeyExchangeAlgorithms\Diffie-Hellman
+    name: Enabled
+    data: "{{ schannel_kex_dh_enabled | ternary('4294967295', '0') }}"
+    type: dword
+    state: present
+  tags:
+    - dh_exchange
+
+# https://docs.microsoft.com/en-us/security-updates/SecurityAdvisories/2016/3174644
+- name: "Update Diffie-Hellman Key Exchange DH modulus minimum."
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\KeyExchangeAlgorithms\Diffie-Hellman
+    name: ServerMinKeyBitLength
+    data: "{{ schannel_kex_dh_modulus_size | default(2048) }}"
+    type: dword
+    state: present
+  tags:
+    - dh_modulus
+
+# https://support.microsoft.com/en-us/help/3174644/microsoft-security-advisory-updated-support-for-diffie-hellman-key-exc
+- name: "PKCS key exchange."
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\KeyExchangeAlgorithms\PKCS
+    name: Enabled
+    data: "{{ schannel_kex_pkcs_enabled | ternary('4294967295', '0') }}"
+    type: dword
+    state: present
+  tags:
+    - pkcs_exchange
+
+- name: "Update PKCS Key Exchange using KB3174644."
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\KeyExchangeAlgorithms\PKCS
+    name: ClientMinKeyBitLength
+    data: "{{ schannel_kex_pkcs_modulus_size | default(2048) }}"
+    type: dword
+    state: present
+  tags:
+    - pkcs_modulus
+
+- name: "ECDH key exchange."
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\KeyExchangeAlgorithms\ECDH
+    name: Enabled
+    data: "{{ schannel_kex_ecdh_enabled | ternary('4294967295', '0') }}"
+    type: dword
+    state: present
+  tags:
+    - ecdh_exchange

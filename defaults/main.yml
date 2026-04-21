@@ -1,0 +1,34 @@
+---
+
+schannel_kex_dh_enabled: true
+schannel_kex_dh_modulus_size: 2048
+schannel_kex_pkcs_enabled: true
+schannel_kex_pkcs_modulus_size: 2048
+schannel_kex_ecdh_enabled: true
+
+schannel_cipher_3des: false
+schannel_cipher_aes_128: true
+schannel_cipher_aes_256: true
+schannel_cipher_des: false
+schannel_cipher_null: false
+schannel_cipher_rc2: false
+schannel_cipher_rc4: false
+
+schannel_hash_md5: false
+schannel_hash_sha1: true
+schannel_hash_sha256: true
+schannel_hash_sha384: true
+schannel_hash_sha512: true
+
+schannel_protocol_mpuh: false
+schannel_protocol_pct: false
+schannel_protocol_sslv2: false
+schannel_protocol_sslv3: false
+schannel_protocol_tlsv10: false
+schannel_protocol_tlsv11: true
+schannel_protocol_tlsv12: true
+schannel_protocol_tlsv13: true
+
+schannel_ciphersuites: best_practice
+
+schannel_dotnet_usestrongcrypto: true
